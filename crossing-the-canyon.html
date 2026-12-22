@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing the Canyon</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff7ec; font-family: system-ui, sans-serif; }
+  .loader { width: min(480px, 90vw); text-align: center; }
+  svg { width: 100%; height: auto; display: block; border-radius: 16px; }
+  p { margin: 16px 0 0; font-size: 1.25rem; font-weight: 600; color: #004879; letter-spacing: .02em; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+</style>
+</head>
+<body>
+<div class="loader" role="status" aria-label="Loading: Crossing the Canyon">
+  <svg viewBox="0 0 600 340" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffd7a8"/>
+        <stop offset="1" stop-color="#fff1df"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="340" fill="url(#sky)"/>
+    <circle cx="90" cy="70" r="34" fill="#ffb867"/>
+
+    <!-- far canyon walls -->
+    <path d="M0 190 L120 180 L150 210 L175 205 L200 250 L220 340 L0 340Z" fill="#d98a5b"/>
+    <path d="M600 185 L470 178 L445 205 L420 200 L395 250 L380 340 L600 340Z" fill="#d98a5b"/>
+    <!-- near canyon walls -->
+    <path d="M0 210 L95 205 L110 235 L140 240 L160 290 L185 340 L0 340Z" fill="#b5532f"/>
+    <path d="M600 205 L500 200 L485 232 L455 238 L440 290 L415 340 L600 340Z" fill="#b5532f"/>
+    <!-- river -->
+    <path d="M185 340 Q300 318 415 340Z" fill="#4fa3c7"/>
+
+    <!-- logo flying a boomerang loop: out high, back low -->
+    <g id="flyer">
+      <!-- thrown fast off the left rim, slows as it turns far over the canyon, speeds back -->
+      <animateMotion dur="3s" repeatCount="indefinite" calcMode="spline"
+        keyPoints="0;.5;1" keyTimes="0;.5;1" keySplines=".15 .6 .4 1;.6 0 .85 .4"
+        path="M95 200 C200 110 420 55 495 95 C560 130 470 175 370 165 C250 152 160 235 95 200Z"/>
+      <g>
+        <!-- shrink as it flies away, grow as it returns -->
+        <animateTransform attributeName="transform" type="scale" dur="3s" repeatCount="indefinite"
+          values="1.4;.5;1.4" keyTimes="0;.5;1" calcMode="spline" keySplines=".15 .6 .4 1;.6 0 .85 .4"/>
+        <g>
+          <!-- steady boomerang spin -->
+          <animateTransform attributeName="transform" type="rotate" dur="3s" repeatCount="indefinite"
+            from="0" to="-1080"/>
+          <!-- Capital One swoosh, from Wikimedia Commons Capital_One_logo.svg;
+               first subpath bridges the gap the "One" lettering cuts out of it -->
+          <path transform="scale(.34) translate(-258 -75)" fill="#cc2427" stroke="#cc2427" stroke-width=".5" d="M336.3,63C328.2,73.5,295,100.5,283.7,108.5A24.7,24.7,0,0,0,286.7,115C304.5,105.2,331.6,89.2,347.3,78.8A25.7,25.7,0,0,0,336.3,63ZM283.7,108.5h-.1c-17.8,12.6-38.8,25.8-61.5,39.7l-.9.5a.7.7,0,1,0,.8,1.1l.7-.4c19.3-10,41.4-21.9,63.6-34.2l.4-.2A24.7,24.7,0,0,1,283.7,108.5ZM400.5,13.9c-28-30.9-208.6-3.1-285.3,13.7l-1.8.4a.8.8,0,0,0-.6.8.6.6,0,0,0,.8.5l1.8-.3C179,17.7,311.3,2,339.7,30.2c8.7,8.6,6.7,19.7-3.4,32.8a25.7,25.7,0,0,1,11,15.8C386.6,52.7,413,27.7,400.5,13.9Z"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+  <p>Crossing the Canyon</p>
+</div>
+<script>
+  // fading motion trail: copies of the flyer running slightly behind it
+  const flyer = document.getElementById('flyer');
+  [[.05, .35], [.1, .18], [.15, .08]].forEach(([lag, opacity]) => {
+    const ghost = flyer.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.setAttribute('opacity', opacity);
+    // a negative begin of (dur - lag) puts the repeating animation `lag` seconds behind
+    ghost.querySelectorAll('animateMotion, animateTransform').forEach(a => a.setAttribute('begin', `-${3 - lag}s`));
+    flyer.before(ghost);
+  });
+</script>
+</body>
+</html>
